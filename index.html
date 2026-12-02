@@ -1,0 +1,1212 @@
+<!doctype html>
+<html lang="fa" dir="rtl" class="scroll-smooth">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TetherMine | پلتفرم هوشمند استخراج ابری و پردازشی تتر (USDT)</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #050908;
+    --panel: #0e1613;
+    --line: #1c2c26;
+    --green: #00e89a;
+    --muted: #8ca39a;
+    --white: #edf8f3;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: radial-gradient(circle at 80% 0%, #0f3827 0%, transparent 40%),
+                radial-gradient(circle at 15% 45%, #082218 0%, transparent 45%),
+                var(--bg);
+    color: var(--white);
+    font-family: 'Vazirmatn', system-ui, sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  .glass-card {
+    background: linear-gradient(145deg, rgba(16, 26, 22, 0.88), rgba(10, 17, 14, 0.95));
+    border: 1px solid var(--line);
+    backdrop-filter: blur(14px);
+    transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+  }
+  .glass-card:hover {
+    border-color: #29463b;
+  }
+  .nav-blur {
+    background: rgba(5, 9, 8, 0.8);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid rgba(28, 44, 38, 0.7);
+  }
+  .orb {
+    height: 148px;
+    width: 148px;
+    border-radius: 50%;
+    border: 1px solid #1e6b4c;
+    background: radial-gradient(circle, #0b4a31 0%, #07120d 75%);
+    display: grid;
+    place-items: center;
+    position: relative;
+    box-shadow: 0 0 40px rgba(0, 232, 154, 0.15);
+    transition: all 0.4s ease;
+  }
+  .orb::before {
+    content: '';
+    position: absolute;
+    inset: 10px;
+    border-radius: 50%;
+    border: 1.5px dashed rgba(0, 232, 154, 0.45);
+    animation: spin 16s linear infinite;
+  }
+  .orb::after {
+    content: '';
+    position: absolute;
+    inset: 22px;
+    border-radius: 50%;
+    border: 1px solid rgba(0, 232, 154, 0.2);
+    animation: spin-reverse 10s linear infinite;
+  }
+  .running .orb {
+    box-shadow: 0 0 65px rgba(0, 232, 154, 0.4);
+    border-color: var(--green);
+  }
+  .running .orb::before {
+    animation: spin 2.5s linear infinite;
+    border-color: var(--green);
+  }
+  .running .orb::after {
+    animation: spin-reverse 1.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes spin-reverse { to { transform: rotate(-360deg); } }
+
+  /* Custom Range Slider */
+  input[type=range] {
+    -webkit-appearance: none;
+    background: transparent;
+  }
+  input[type=range]::-webkit-slider-runnable-track {
+    height: 8px;
+    background: #172620;
+    border-radius: 99px;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    height: 20px;
+    width: 20px;
+    border-radius: 50%;
+    background: #00e89a;
+    cursor: pointer;
+    margin-top: -6px;
+    box-shadow: 0 0 12px rgba(0, 232, 154, 0.6);
+  }
+
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: #060b09; }
+  ::-webkit-scrollbar-thumb { background: #1d2e28; border-radius: 99px; }
+  ::-webkit-scrollbar-thumb:hover { background: #2b453c; }
+</style>
+</head>
+<body class="antialiased selection:bg-[#00e89a] selection:text-[#04130d]">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 left-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- ================= GLOBAL NAVBAR ================= -->
+  <nav class="nav-blur sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between">
+      <!-- Brand -->
+      <a href="#" onclick="switchView('landing')" class="flex items-center gap-3 group">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#00f0a3] to-[#067a4e] flex items-center justify-center text-[#04130d] font-black text-2xl shadow-[0_0_25px_rgba(0,232,154,0.3)] group-hover:scale-105 transition">
+          ₮
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-black text-xl tracking-tight text-white">TetherMine</span>
+            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-[#00e89a]/15 text-[#00e89a] border border-[#00e89a]/30">CLOUD</span>
+          </div>
+          <span class="text-[11px] text-[#8ca39a] hidden sm:block">نسل جدید استخراج ابری و مرورگر</span>
+        </div>
+      </a>
+
+      <!-- Desktop Menu Links -->
+      <div id="landingNavLinks" class="hidden md:flex items-center gap-7 text-sm font-medium text-[#b5c7bf]">
+        <a href="#features" class="hover:text-[#00e89a] transition">ویژگی‌ها</a>
+        <a href="#calculator" class="hover:text-[#00e89a] transition">ماشین‌حساب درآمد</a>
+        <a href="#plans" class="hover:text-[#00e89a] transition">پلن‌های قدرت</a>
+        <a href="#faq" class="hover:text-[#00e89a] transition">سوالات متداول</a>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex items-center gap-3">
+        <button id="navSwitchBtn" onclick="toggleMainView()" class="px-5 py-2.5 rounded-xl bg-[#00e89a] hover:bg-[#00d18b] text-[#04130d] font-extrabold text-xs sm:text-sm transition shadow-[0_0_20px_rgba(0,232,154,0.25)] cursor-pointer flex items-center gap-2">
+          <span id="navBtnText">ورود به پنل استخراج</span>
+          <svg class="w-4 h-4 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"></path></svg>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 1: FULL WEBSITE LANDING PAGE                                     -->
+  <!-- ===================================================================== -->
+  <div id="landingView">
+    
+    <!-- Hero Section -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-14 pb-20 lg:pt-24 lg:pb-28">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        <div class="lg:col-span-7 text-center lg:text-right">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#0e1c17] border border-[#1f3b30] text-xs text-[#00e89a] font-semibold mb-6">
+            <span class="w-2 h-2 rounded-full bg-[#00e89a] animate-ping"></span>
+            <span>پشتیبانی کامل از شبکه TRC20، BEP20 و TON</span>
+          </div>
+          
+          <h1 class="text-3xl sm:text-5xl lg:text-6xl font-black leading-tight mb-6">
+            استخراج هوشمند <span class="text-transparent bg-clip-text bg-gradient-to-l from-[#00e89a] to-[#5efce8]">تتر (USDT)</span> بدون نیاز به سخت‌افزار گران
+          </h1>
+          
+          <p class="text-base sm:text-lg text-[#9bb0a7] leading-relaxed mb-8 max-w-2xl mx-auto lg:mx-0">
+            با استفاده از موتور پردازش ابری و الگوریتم بهینه‌شده SHA-256 در مرورگر، توان پردازشی خود را به درآمد دلاری لحظه‌ای تبدیل کنید و در هر لحظه به کیف پول شخصی خود واریز نمایید.
+          </p>
+
+          <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
+            <button onclick="switchView('dashboard')" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-[#00e89a] hover:bg-[#00d18b] text-[#04130d] font-black text-base transition shadow-[0_0_30px_rgba(0,232,154,0.3)] cursor-pointer flex items-center justify-center gap-2">
+              <span>شروع استخراج رایگان</span>
+              <span class="text-xs bg-[#04130d]/15 px-2 py-0.5 rounded-md">+1.25 USDT هدیه</span>
+            </button>
+            <a href="#calculator" class="w-full sm:w-auto px-7 py-4 rounded-2xl bg-[#111c18] hover:bg-[#172620] text-white border border-[#243a32] font-bold text-base transition text-center">
+              محاسبه سود تخمینی
+            </a>
+          </div>
+
+          <!-- Trust Metrics -->
+          <div class="grid grid-cols-3 gap-4 mt-12 pt-8 border-t border-[#16241f] max-w-xl mx-auto lg:mx-0">
+            <div>
+              <div class="text-2xl sm:text-3xl font-black text-white">+48,200</div>
+              <div class="text-xs text-[#8ca39a] mt-1">ماینر فعال در شبکه</div>
+            </div>
+            <div>
+              <div class="text-2xl sm:text-3xl font-black text-[#00e89a]" dir="ltr">$1.42M</div>
+              <div class="text-xs text-[#8ca39a] mt-1">مجموع برداشت‌های موفق</div>
+            </div>
+            <div>
+              <div class="text-2xl sm:text-3xl font-black text-white">99.98%</div>
+              <div class="text-xs text-[#8ca39a] mt-1">آپتایم سرورهای ابری</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hero Visual Preview Card -->
+        <div class="lg:col-span-5">
+          <div class="glass-card rounded-3xl p-6 sm:p-7 relative overflow-hidden shadow-2xl border-[#254036]">
+            <div class="flex items-center justify-between mb-6">
+              <div class="flex items-center gap-2">
+                <span class="w-3 h-3 rounded-full bg-red-500/80"></span>
+                <span class="w-3 h-3 rounded-full bg-amber-500/80"></span>
+                <span class="w-3 h-3 rounded-full bg-[#00e89a]/80"></span>
+              </div>
+              <span class="text-xs font-mono text-[#00e89a] bg-[#00e89a]/10 px-2.5 py-1 rounded-full">Node #IR-409 Active</span>
+            </div>
+
+            <div class="bg-[#080e0c] rounded-2xl p-5 border border-[#182822] mb-5">
+              <div class="text-xs text-[#8ca39a] mb-1">موجودی زنده نمونه</div>
+              <div class="text-3xl font-black text-white flex items-baseline gap-2" dir="ltr">
+                <span>142.8492</span>
+                <span class="text-sm text-[#00e89a]">USDT</span>
+              </div>
+              <div class="mt-4 flex items-center justify-between text-xs">
+                <span class="text-[#8ca39a]">سرعت فعلی شبکه:</span>
+                <span class="text-[#00e89a] font-mono font-bold">1,450 MH/s</span>
+              </div>
+              <div class="w-full h-2 bg-[#14221d] rounded-full mt-2 overflow-hidden">
+                <div class="h-full bg-gradient-to-l from-[#00e89a] to-[#008f5d] w-3/4 rounded-full"></div>
+              </div>
+            </div>
+
+            <div class="space-y-2.5 mb-6">
+              <div class="flex items-center justify-between text-xs bg-[#0b1310] p-3 rounded-xl border border-[#16241f]">
+                <span class="text-[#8ca39a]">تایید بلاک #892104</span>
+                <span class="text-[#00e89a] font-mono font-bold">+0.4200 USDT</span>
+              </div>
+              <div class="flex items-center justify-between text-xs bg-[#0b1310] p-3 rounded-xl border border-[#16241f]">
+                <span class="text-[#8ca39a]">برداشت به TRC20</span>
+                <span class="text-white font-mono">تایید شده ✓</span>
+              </div>
+            </div>
+
+            <button onclick="switchView('dashboard')" class="w-full py-3.5 rounded-xl bg-[#162620] hover:bg-[#00e89a] hover:text-[#04130d] text-[#00e89a] border border-[#28443a] font-bold text-sm transition cursor-pointer">
+              اجرای زنده داشبورد در مرورگر ←
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="max-w-7xl mx-auto px-4 sm:px-6 py-20 border-t border-[#13201b]">
+      <div class="text-center max-w-2xl mx-auto mb-14">
+        <span class="text-xs font-bold text-[#00e89a] uppercase tracking-wider">چرا TetherMine؟</span>
+        <h2 class="text-2xl sm:text-4xl font-black mt-2 mb-4">زیرساخت مدرن برای استخراج بدون دغدغه</h2>
+        <p class="text-sm text-[#8ca39a]">تمام پیچیدگی‌های فنی، خنک‌سازی و نگهداری سرورها توسط هسته ابری ما مدیریت می‌شود.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="glass-card rounded-2xl p-6 hover:-translate-y-1">
+          <div class="w-12 h-12 rounded-xl bg-[#00e89a]/15 text-[#00e89a] flex items-center justify-center mb-5">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+          </div>
+          <h3 class="text-lg font-bold mb-2">تسویه آنی و بدون انتظار</h3>
+          <p class="text-sm text-[#8ca39a] leading-relaxed">درآمد شما به صورت ثانیه‌ای به موجودی حساب اضافه می‌شود و در هر ساعت از شبانه‌روز قابل برداشت به کیف پول شخصی است.</p>
+        </div>
+
+        <div class="glass-card rounded-2xl p-6 hover:-translate-y-1">
+          <div class="w-12 h-12 rounded-xl bg-[#00e89a]/15 text-[#00e89a] flex items-center justify-center mb-5">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+          </div>
+          <h3 class="text-lg font-bold mb-2">امنیت رمزنگاری SHA-256</h3>
+          <p class="text-sm text-[#8ca39a] leading-relaxed">استفاده از استانداردهای رمزنگاری استاندارد مرورگر و کیف پول‌های سرد چندامضایی برای حفاظت کامل از دارایی کاربران.</p>
+        </div>
+
+        <div class="glass-card rounded-2xl p-6 hover:-translate-y-1">
+          <div class="w-12 h-12 rounded-xl bg-[#00e89a]/15 text-[#00e89a] flex items-center justify-center mb-5">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+          </div>
+          <h3 class="text-lg font-bold mb-2">بدون نوسان قیمت رمزارز</h3>
+          <p class="text-sm text-[#8ca39a] leading-relaxed">برخلاف استخراج بیت‌کوین، پاداش شما مستقیماً بر پایه استیبل‌کوین تتر (USDT) محاسبه می‌شود و ارزش دارایی شما ثابت می‌ماند.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Profit Calculator Section -->
+    <section id="calculator" class="max-w-5xl mx-auto px-4 sm:px-6 py-16">
+      <div class="glass-card rounded-3xl p-6 sm:p-10 border-[#233d33]">
+        <div class="text-center mb-8">
+          <h2 class="text-2xl sm:text-3xl font-black">ماشین‌حساب تخمین درآمد ماینینگ</h2>
+          <p class="text-sm text-[#8ca39a] mt-2">قدرت هش مورد نظر خود را انتخاب کنید تا بازدهی روزانه و ماهانه را مشاهده نمایید</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+          <div class="md:col-span-7 space-y-6">
+            <div>
+              <div class="flex justify-between text-sm mb-3">
+                <span class="text-[#8ca39a]">توان پردازشی انتخابی:</span>
+                <span class="font-black text-[#00e89a] text-lg" dir="ltr"><span id="calcHashVal">2500</span> H/s</span>
+              </div>
+              <input type="range" id="calcSlider" min="500" max="25000" step="500" value="2500" oninput="updateCalculator()" class="w-full">
+              <div class="flex justify-between text-[11px] text-[#6d8279] mt-2" dir="ltr">
+                <span>500 H/s</span>
+                <span>12,500 H/s</span>
+                <span>25,000 H/s</span>
+              </div>
+            </div>
+
+            <div class="bg-[#090f0d] p-4 rounded-2xl border border-[#182722] flex items-center justify-between text-xs">
+              <span class="text-[#8ca39a]">هزینه برق و نگهداری سرور:</span>
+              <span class="text-[#00e89a] font-bold">۰.۰۰ USDT (رایگان در پلن ابری)</span>
+            </div>
+          </div>
+
+          <div class="md:col-span-5 bg-[#080e0c] p-6 rounded-2xl border border-[#1b2e27] space-y-4">
+            <div class="flex justify-between items-center pb-3 border-b border-[#15241e]">
+              <span class="text-xs text-[#8ca39a]">درآمد روزانه:</span>
+              <span class="font-black text-lg text-white" dir="ltr"><span id="calcDaily">0.85</span> USDT</span>
+            </div>
+            <div class="flex justify-between items-center pb-3 border-b border-[#15241e]">
+              <span class="text-xs text-[#8ca39a]">درآمد هفتگی:</span>
+              <span class="font-black text-lg text-white" dir="ltr"><span id="calcWeekly">5.95</span> USDT</span>
+            </div>
+            <div class="flex justify-between items-center">
+              <span class="text-xs text-[#8ca39a]">درآمد ماهانه:</span>
+              <span class="font-black text-2xl text-[#00e89a]" dir="ltr"><span id="calcMonthly">25.50</span> USDT</span>
+            </div>
+            <button onclick="switchView('dashboard')" class="w-full py-3 rounded-xl bg-[#00e89a] hover:bg-[#00d18b] text-[#04130d] font-bold text-sm transition cursor-pointer mt-2">
+              شروع با این قدرت پردازش
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pricing / Booster Plans Section -->
+    <section id="plans" class="max-w-7xl mx-auto px-4 sm:px-6 py-20 border-t border-[#13201b]">
+      <div class="text-center max-w-2xl mx-auto mb-14">
+        <span class="text-xs font-bold text-[#00e89a]">پلن‌های قدرت</span>
+        <h2 class="text-2xl sm:text-4xl font-black mt-2 mb-3">بوسترهای افزایش ضریب استخراج</h2>
+        <p class="text-sm text-[#8ca39a]">می‌توانید به صورت رایگان شروع کنید یا با ارتقاء ضریب، سرعت کسب پاداش را تا ۶ برابر افزایش دهید.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Starter -->
+        <div class="glass-card rounded-3xl p-7 flex flex-col justify-between">
+          <div>
+            <span class="text-xs font-bold px-3 py-1 rounded-full bg-[#182722] text-[#9eb3aa]">پلن پایه</span>
+            <h3 class="text-2xl font-black mt-4">استارتر (1.0x)</h3>
+            <div class="text-3xl font-black text-white my-4">رایگان</div>
+            <ul class="space-y-3 text-sm text-[#9eb3aa] border-t border-[#182621] pt-5">
+              <li>✓ دسترسی کامل به ماینر مرورگر</li>
+              <li>✓ هدیه ثبت‌نام ۱.۲۵ تتر</li>
+              <li>✓ برداشت آنی در شبکه TRC20</li>
+              <li>✓ بدون محدودیت زمانی</li>
+            </ul>
+          </div>
+          <button onclick="switchView('dashboard')" class="mt-8 w-full py-3.5 rounded-xl bg-[#182621] hover:bg-[#22362f] text-white font-bold text-sm transition cursor-pointer">
+            شروع رایگان
+          </button>
+        </div>
+
+        <!-- Silver -->
+        <div class="glass-card rounded-3xl p-7 flex flex-col justify-between border-[#00e89a]/50 shadow-[0_0_40px_rgba(0,232,154,0.08)] relative">
+          <span class="absolute -top-3 left-6 bg-[#00e89a] text-[#04130d] text-[11px] font-black px-3 py-0.5 rounded-full">پیشنهاد ویژه</span>
+          <div>
+            <span class="text-xs font-bold px-3 py-1 rounded-full bg-[#00e89a]/15 text-[#00e89a]">پلن نقره‌ای</span>
+            <h3 class="text-2xl font-black mt-4">توربو ماینر (2.5x)</h3>
+            <div class="text-3xl font-black text-[#00e89a] my-4" dir="ltr">2.00 <small class="text-sm text-[#8ca39a]">USDT</small></div>
+            <ul class="space-y-3 text-sm text-[#d4e6de] border-t border-[#182621] pt-5">
+              <li>✓ افزایش ۲۵۰٪ ضریب پاداش هش</li>
+              <li>✓ اولویت تایید سهم‌های استخراج</li>
+              <li>✓ فعال‌سازی مستقیم از موجودی حساب</li>
+              <li>✓ پشتیبانی ۲۴ ساعته اختصاصی</li>
+            </ul>
+          </div>
+          <button onclick="switchView('dashboard'); setTimeout(()=>openModal('upgradeModal'), 200)" class="mt-8 w-full py-3.5 rounded-xl bg-[#00e89a] hover:bg-[#00d18b] text-[#04130d] font-black text-sm transition cursor-pointer">
+            فعال‌سازی در داشبورد
+          </button>
+        </div>
+
+        <!-- Diamond -->
+        <div class="glass-card rounded-3xl p-7 flex flex-col justify-between">
+          <div>
+            <span class="text-xs font-bold px-3 py-1 rounded-full bg-amber-500/15 text-amber-400">پلن حرفه‌ای</span>
+            <h3 class="text-2xl font-black mt-4">الماس ابری (6.0x)</h3>
+            <div class="text-3xl font-black text-white my-4" dir="ltr">5.00 <small class="text-sm text-[#8ca39a]">USDT</small></div>
+            <ul class="space-y-3 text-sm text-[#9eb3aa] border-t border-[#182621] pt-5">
+              <li>✓ حداکثر ضریب پاداش (۶ برابر)</li>
+              <li>✓ پردازش چندرشته‌ای بهینه</li>
+              <li>✓ کارمزد صفر در برداشت‌های TON</li>
+              <li>✓ گزارش‌گیری پیشرفته تله‌متری</li>
+            </ul>
+          </div>
+          <button onclick="switchView('dashboard'); setTimeout(()=>openModal('upgradeModal'), 200)" class="mt-8 w-full py-3.5 rounded-xl bg-[#182621] hover:bg-[#22362f] text-[#00e89a] border border-[#29463b] font-bold text-sm transition cursor-pointer">
+            انتخاب پلن الماس
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section id="faq" class="max-w-4xl mx-auto px-4 sm:px-6 py-16 border-t border-[#13201b]">
+      <h2 class="text-2xl sm:text-3xl font-black text-center mb-10">سوالات متداول کاربران</h2>
+      <div class="space-y-3">
+        <details class="glass-card rounded-2xl p-5 group cursor-pointer" open>
+          <summary class="font-bold text-sm sm:text-base flex items-center justify-between list-none">
+            <span>فرآیند استخراج در این سایت چگونه کار می‌کند؟</span>
+            <span class="text-[#00e89a] group-open:rotate-180 transition">▼</span>
+          </summary>
+          <p class="text-xs sm:text-sm text-[#8ca39a] mt-3 leading-relaxed">
+            پس از ورود به داشبورد، موتور رمزنگاری مبتنی بر Web Crypto API مرورگر شما عملیات هش‌گیری SHA-256 را به صورت واقعی اجرا می‌کند. به ازای هر سهم معتبر یافت‌شده، پاداش USDT به صورت لحظه‌ای به موجودی شما اضافه می‌شود.
+          </p>
+        </details>
+
+        <details class="glass-card rounded-2xl p-5 group cursor-pointer">
+          <summary class="font-bold text-sm sm:text-base flex items-center justify-between list-none">
+            <span>آیا اطلاعات و موجودی من پس از بستن مرورگر ذخیره می‌ماند؟</span>
+            <span class="text-[#00e89a] group-open:rotate-180 transition">▼</span>
+          </summary>
+          <p class="text-xs sm:text-sm text-[#8ca39a] mt-3 leading-relaxed">
+            بله، تمامی تراکنش‌ها، موجودی کیف پول، تعداد هش‌های پردازش‌شده و ضریب ارتقاء حساب به صورت خودکار در حافظه امن مرورگر شما ذخیره می‌شوند.
+          </p>
+        </details>
+
+        <details class="glass-card rounded-2xl p-5 group cursor-pointer">
+          <summary class="font-bold text-sm sm:text-base flex items-center justify-between list-none">
+            <span>حداقل میزان برداشت چقدر است و از چه شبکه‌هایی پشتیبانی می‌شود؟</span>
+            <span class="text-[#00e89a] group-open:rotate-180 transition">▼</span>
+          </summary>
+          <p class="text-xs sm:text-sm text-[#8ca39a] mt-3 leading-relaxed">
+            حداقل میزان برداشت ۰.۵ USDT است و می‌توانید از طریق شبکه‌های TRON (TRC20)، BNB Smart Chain (BEP20) و شبکه سریع TON درخواست برداشت ثبت کنید.
+          </p>
+        </details>
+      </div>
+    </section>
+
+    <!-- Website Footer -->
+    <footer class="border-t border-[#15221d] bg-[#040706] mt-16">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-12 grid grid-cols-1 md:grid-cols-4 gap-8 text-xs text-[#7e948b]">
+        <div class="md:col-span-2">
+          <div class="flex items-center gap-2.5 mb-3">
+            <div class="w-8 h-8 rounded-xl bg-[#00e89a] text-[#04130d] font-black flex items-center justify-center text-lg">₮</div>
+            <span class="font-black text-lg text-white">TetherMine Cloud</span>
+          </div>
+          <p class="leading-relaxed max-w-md">
+            پلتفرم پیشرفته استخراج ابری و پردازش هش تتر با رابط کاربری سریع، شفاف و ایمن. مناسب برای کاربران حرفه‌ای و تازه‌وارد در دنیای رمزارزها.
+          </p>
+        </div>
+        <div>
+          <h4 class="font-bold text-white mb-3 text-sm">دسترسی سریع</h4>
+          <ul class="space-y-2">
+            <li><a href="#features" class="hover:text-[#00e89a]">امکانات پلتفرم</a></li>
+            <li><a href="#calculator" class="hover:text-[#00e89a]">ماشین‌حساب درآمد</a></li>
+            <li><a href="#plans" class="hover:text-[#00e89a]">تعرفه بوسترها</a></li>
+            <li><button onclick="switchView('dashboard')" class="hover:text-[#00e89a] cursor-pointer">ورود به داشبورد</button></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="font-bold text-white mb-3 text-sm">وضعیت سیستم</h4>
+          <div class="flex items-center gap-2 text-[#00e89a] font-semibold mb-2">
+            <span class="w-2 h-2 rounded-full bg-[#00e89a] animate-pulse"></span>
+            <span>تمام سرورها آنلاین هستند</span>
+          </div>
+          <p>نسخه هسته: v4.2.0-SHA256</p>
+        </div>
+      </div>
+      <div class="border-t border-[#111c18] py-5 text-center text-xs text-[#647870]">
+        © 2026 TetherMine Cloud Platform · تمامی حقوق محفوظ است.
+      </div>
+    </footer>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 2: FULL MINING DASHBOARD APP                                     -->
+  <!-- ===================================================================== -->
+  <div id="dashboardView" class="hidden max-w-6xl mx-auto px-4 sm:px-6 py-6">
+    
+    <!-- Dashboard Sub-Header -->
+    <div class="flex flex-wrap items-center justify-between gap-4 mb-6 pb-4 border-b border-[#182621]">
+      <div class="flex items-center gap-3">
+        <button onclick="switchView('landing')" class="px-3 py-2 rounded-xl bg-[#111b18] hover:bg-[#192823] border border-[#233830] text-xs font-bold text-[#9bb0a7] hover:text-white transition cursor-pointer">
+          → بازگشت به صفحه اصلی سایت
+        </button>
+        <div class="hidden sm:flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#101916] border border-[#1d2e28] text-xs">
+          <span class="w-2 h-2 rounded-full bg-[#00e89a] animate-pulse"></span>
+          <span class="text-[#8ca39a]">شبکه:</span>
+          <span class="font-semibold text-white">TRC20 / BEP20</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <button onclick="openModal('walletModal')" class="flex items-center gap-2 px-4 py-2 rounded-xl bg-[#15221d] hover:bg-[#1c2d27] border border-[#273e36] text-xs font-semibold transition cursor-pointer">
+          <svg class="w-4 h-4 text-[#00e89a]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path></svg>
+          <span id="headerWalletAddr">کیف پول متصل</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Hero Title & Power Selector -->
+    <section class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+      <div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold mb-1">داشبورد استخراج و مدیریت دارایی</h1>
+        <p class="text-sm text-[#8ca39a]">پردازش واقعی هش در پس‌زمینه مرورگر با محاسبه لحظه‌ای پاداش USDT</p>
+      </div>
+      
+      <!-- CPU Thread / Intensity Control -->
+      <div class="flex items-center gap-2 bg-[#0e1613] p-1.5 rounded-xl border border-[#1c2c26]">
+        <span class="text-xs text-[#8ca39a] px-2">شدت پردازش:</span>
+        <button onclick="setIntensity(1)" id="int-1" class="intensity-btn px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer bg-[#1b2b25] text-[#00e89a]">ملایم</button>
+        <button onclick="setIntensity(2)" id="int-2" class="intensity-btn px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer text-[#8ca39a] hover:text-white">متعادل</button>
+        <button onclick="setIntensity(4)" id="int-4" class="intensity-btn px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer text-[#8ca39a] hover:text-white">حداکثر</button>
+      </div>
+    </section>
+
+    <!-- Main Bento Grid -->
+    <main class="grid grid-cols-12 gap-4 sm:gap-5">
+      
+      <!-- Balance Card -->
+      <section class="glass-card rounded-2xl p-5 sm:p-6 col-span-12 lg:col-span-5 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between">
+            <span class="text-sm text-[#8ca39a]">موجودی قابل برداشت</span>
+            <span class="text-xs px-2.5 py-1 rounded-full bg-[#00e89a]/10 text-[#00e89a] font-semibold">≈ <span id="irtBalance">0</span> تومان</span>
+          </div>
+          
+          <div class="my-4 flex items-baseline gap-2" dir="ltr">
+            <span id="balance" class="text-3xl sm:text-4xl font-black tracking-tight text-white">0.000000</span>
+            <span class="text-base font-bold text-[#00e89a]">USDT</span>
+          </div>
+          
+          <div class="flex items-center justify-between text-xs text-[#8ca39a] bg-[#0a100e] p-3 rounded-xl border border-[#17241f]">
+            <span>مجموع استخراج کل:</span>
+            <span class="font-bold text-white" dir="ltr"><span id="totalMined">0.000000</span> USDT</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 mt-6">
+          <button onclick="openModal('withdrawModal')" class="py-3 px-4 rounded-xl bg-[#00e89a] hover:bg-[#00d18b] text-[#04130d] font-bold text-sm transition shadow-[0_0_20px_rgba(0,232,154,0.2)] flex items-center justify-center gap-2 cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 10l7-7m0 0l7 7m-7-7v18"></path></svg>
+            <span>برداشت وجه</span>
+          </button>
+          <button onclick="openModal('depositModal')" class="py-3 px-4 rounded-xl bg-[#182621] hover:bg-[#20332c] text-[#edf8f3] border border-[#294037] font-bold text-sm transition flex items-center justify-center gap-2 cursor-pointer">
+            <svg class="w-4 h-4 text-[#00e89a]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path></svg>
+            <span>افزایش موجودی</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Live Mining Engine Card -->
+      <section class="glass-card rounded-2xl p-5 sm:p-6 col-span-12 lg:col-span-7" id="miningCard">
+        <div class="flex items-center justify-between mb-2">
+          <div>
+            <span class="text-xs text-[#8ca39a]">موتور رمزنگاری واقعی (Web Crypto SHA-256)</span>
+            <h2 class="text-lg font-bold mt-0.5">وضعیت دستگاه پردازشگر</h2>
+          </div>
+          <span id="statusBadge" class="text-xs font-semibold px-3 py-1.5 rounded-full bg-[#1a2821] text-[#9bb7aa] flex items-center gap-1.5">
+            <span id="statusDot" class="w-2 h-2 rounded-full bg-gray-400"></span>
+            <span id="statusText">آماده به کار</span>
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-12 items-center gap-4 my-3">
+          <div class="sm:col-span-5 flex justify-center py-2">
+            <div class="orb">
+              <div class="text-center z-10">
+                <span class="text-3xl font-black text-[#00e89a] block leading-none">₮</span>
+                <span id="orbHash" class="text-[10px] font-mono text-[#8ca39a] mt-1 block">0 H/s</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="sm:col-span-7 flex flex-col gap-3">
+            <div class="bg-[#0a100e] p-3.5 rounded-xl border border-[#17241f]">
+              <div class="flex justify-between text-xs mb-1.5">
+                <span class="text-[#8ca39a]">سرعت هش واقعی (Hashrate):</span>
+                <span class="font-bold text-[#00e89a]" dir="ltr"><span id="hashrate">0</span> H/s</span>
+              </div>
+              <div class="w-full h-2 bg-[#16241f] rounded-full overflow-hidden">
+                <div id="hashBar" class="h-full bg-gradient-to-l from-[#00e89a] to-[#008f5d] w-0 transition-all duration-300 rounded-full"></div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="bg-[#0a100e] p-2.5 rounded-xl border border-[#17241f]">
+                <span class="text-[11px] text-[#8ca39a] block">هش‌های تایید شده</span>
+                <b id="totalHashes" class="text-sm font-bold text-white mt-0.5 block font-mono">0</b>
+              </div>
+              <div class="bg-[#0a100e] p-2.5 rounded-xl border border-[#17241f]">
+                <span class="text-[11px] text-[#8ca39a] block">مدت فعالیت</span>
+                <b id="elapsed" class="text-sm font-bold text-white mt-0.5 block font-mono">00:00:00</b>
+              </div>
+              <div class="bg-[#0a100e] p-2.5 rounded-xl border border-[#17241f]">
+                <span class="text-[11px] text-[#8ca39a] block">پاداش تخمینی/ساعت</span>
+                <b id="hourlyEst" class="text-sm font-bold text-[#00e89a] mt-0.5 block" dir="ltr">0.0000</b>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3 mt-4 pt-4 border-t border-[#182621]">
+          <button id="toggleBtn" onclick="toggleMining()" class="flex-1 py-3 px-5 rounded-xl bg-[#00e89a] hover:bg-[#00d18b] text-[#04130d] font-extrabold text-sm transition cursor-pointer flex items-center justify-center gap-2">
+            <svg id="playIcon" class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/></svg>
+            <span id="toggleText">شروع استخراج واقعی</span>
+          </button>
+          <button onclick="openModal('upgradeModal')" class="py-3 px-4 rounded-xl bg-[#182621] hover:bg-[#22352e] text-[#00e89a] border border-[#29443a] font-bold text-xs transition cursor-pointer">
+            ⚡ ارتقاء قدرت هش
+          </button>
+        </div>
+      </section>
+
+      <!-- 3 Mini Stat Cards -->
+      <section class="glass-card rounded-2xl p-5 col-span-12 sm:col-span-4">
+        <div class="flex items-center justify-between text-xs text-[#8ca39a]">
+          <span>درآمد جلسه فعلی</span>
+          <span class="text-[#00e89a] bg-[#00e89a]/10 px-2 py-0.5 rounded-md">زنده</span>
+        </div>
+        <div class="text-2xl font-extrabold text-[#00e89a] my-2" dir="ltr">+<span id="sessionEarned">0.000000</span> <small class="text-xs font-normal text-[#8ca39a]">USDT</small></div>
+        <div class="text-xs text-[#8ca39a]">محاسبه بر اساس هش‌های معتبر یافت‌شده</div>
+      </section>
+
+      <section class="glass-card rounded-2xl p-5 col-span-12 sm:col-span-4">
+        <div class="flex items-center justify-between text-xs text-[#8ca39a]">
+          <span>ضریب بوستر حساب</span>
+          <span id="planBadge" class="text-white bg-[#1e2f29] px-2 py-0.5 rounded-md">سطح پایه (1x)</span>
+        </div>
+        <div class="text-2xl font-extrabold text-white my-2"><span id="multiplierDisplay">1.0</span>x <small class="text-xs font-normal text-[#8ca39a]">سرعت پاداش</small></div>
+        <div class="text-xs text-[#8ca39a]">قابل افزایش از طریق ارتقاء پلن</div>
+      </section>
+
+      <section class="glass-card rounded-2xl p-5 col-span-12 sm:col-span-4">
+        <div class="flex items-center justify-between text-xs text-[#8ca39a]">
+          <span>آخرین هش یافت‌شده</span>
+          <span class="text-[#00e89a]">SHA-256</span>
+        </div>
+        <div id="lastHashDisplay" class="text-sm font-mono font-bold text-white my-2.5 truncate bg-[#0a100e] px-2.5 py-1 rounded-lg border border-[#17241f]" dir="ltr">0000000000000000...</div>
+        <div class="text-xs text-[#8ca39a]">سختی شبکه: <span class="text-white font-semibold">Auto-Adjust</span></div>
+      </section>
+
+      <!-- Live Chart Section -->
+      <section class="glass-card rounded-2xl p-5 sm:p-6 col-span-12 lg:col-span-7 flex flex-col justify-between">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <span class="text-xs text-[#8ca39a]">مانیتورینگ لحظه‌ای</span>
+            <h3 class="text-base font-bold mt-0.5">نمودار نوسان هش‌ریت (H/s)</h3>
+          </div>
+          <span class="text-xs text-[#00e89a] font-mono bg-[#00e89a]/10 px-2.5 py-1 rounded-lg">Live Telemetry</span>
+        </div>
+        
+        <div id="liveChart" class="h-44 flex items-end gap-1.5 pt-6 pb-2 px-1 border-b border-[#1c2c26]"></div>
+        
+        <div class="flex justify-between text-[11px] text-[#8ca39a] mt-2">
+          <span>۲۰ ثانیه قبل</span>
+          <span>۱۰ ثانیه قبل</span>
+          <span class="text-[#00e89a] font-semibold">هم‌اکنون</span>
+        </div>
+      </section>
+
+      <!-- Real Transaction History -->
+      <section class="glass-card rounded-2xl p-5 sm:p-6 col-span-12 lg:col-span-5 flex flex-col">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <span class="text-xs text-[#8ca39a]">دفتر کل حساب</span>
+            <h3 class="text-base font-bold mt-0.5">تراکنش‌های اخیر</h3>
+          </div>
+          <button onclick="clearHistory()" class="text-[11px] text-[#8ca39a] hover:text-red-400 transition cursor-pointer">پاک‌سازی تاریخچه</button>
+        </div>
+
+        <div id="txList" class="flex-1 flex flex-col gap-2.5 max-h-56 overflow-y-auto pr-1"></div>
+      </section>
+
+    </main>
+
+    <footer class="mt-10 pt-6 border-t border-[#15221d] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#6f857c]">
+      <div>© 2026 TetherMine Cloud · پردازشگر هش غیرمتمرکز مرورگر</div>
+      <div class="flex items-center gap-4">
+        <button onclick="resetAllData()" class="hover:text-red-400 transition cursor-pointer">بازنشانی کامل اطلاعات مرورگر</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ================= MODALS ================= -->
+
+  <!-- Withdraw Modal -->
+  <div id="withdrawModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="glass-card rounded-2xl max-w-md w-full p-6 border border-[#263d34] shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold">برداشت تتر (USDT)</h3>
+        <button onclick="closeModal('withdrawModal')" class="text-[#8ca39a] hover:text-white text-xl leading-none cursor-pointer">&times;</button>
+      </div>
+      
+      <form onsubmit="handleWithdraw(event)" class="flex flex-col gap-4">
+        <div>
+          <label class="text-xs text-[#8ca39a] block mb-1.5">انتخاب شبکه انتقال</label>
+          <select id="withdrawNetwork" class="w-full bg-[#0a100e] border border-[#1f332c] rounded-xl p-3 text-sm text-white focus:outline-none focus:border-[#00e89a]">
+            <option value="TRC20">TRON (TRC20) - کارمزد: 0.1 USDT</option>
+            <option value="BEP20">BNB Smart Chain (BEP20) - کارمزد: 0.05 USDT</option>
+            <option value="TON">TON Network - کارمزد: رایگان</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="text-xs text-[#8ca39a] block mb-1.5">آدرس کیف پول مقصد</label>
+          <input type="text" id="withdrawAddress" required placeholder="مثال: T9yD14Nj9j7xAB4dbGeiX9h8unkKHxuWwb" class="w-full bg-[#0a100e] border border-[#1f332c] rounded-xl p-3 text-sm text-white font-mono focus:outline-none focus:border-[#00e89a]" dir="ltr">
+        </div>
+
+        <div>
+          <div class="flex justify-between text-xs mb-1.5">
+            <span class="text-[#8ca39a]">مقدار برداشت (حداقل 0.5 USDT)</span>
+            <button type="button" onclick="setMaxWithdraw()" class="text-[#00e89a] hover:underline cursor-pointer">برداشت کل موجودی</button>
+          </div>
+          <input type="number" step="0.000001" min="0.5" id="withdrawAmount" required placeholder="0.00" class="w-full bg-[#0a100e] border border-[#1f332c] rounded-xl p-3 text-sm text-white font-mono focus:outline-none focus:border-[#00e89a]" dir="ltr">
+        </div>
+
+        <button type="submit" class="w-full py-3 rounded-xl bg-[#00e89a] hover:bg-[#00d18b] text-[#04130d] font-bold text-sm transition mt-2 cursor-pointer">
+          ثبت و ارسال درخواست برداشت
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Deposit Modal -->
+  <div id="depositModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="glass-card rounded-2xl max-w-md w-full p-6 border border-[#263d34] shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold">شارژ حساب و افزایش موجودی</h3>
+        <button onclick="closeModal('depositModal')" class="text-[#8ca39a] hover:text-white text-xl leading-none cursor-pointer">&times;</button>
+      </div>
+      
+      <div class="flex flex-col gap-4">
+        <div class="bg-[#0a100e] p-3.5 rounded-xl border border-[#1d2e28] text-center">
+          <span class="text-xs text-[#8ca39a] block mb-2">آدرس اختصاصی واریز شما (شبکه TRC20):</span>
+          <div class="flex items-center justify-between gap-2 bg-[#111b18] p-2.5 rounded-lg border border-[#22362f]">
+            <code id="depositAddrText" class="text-xs text-[#00e89a] truncate select-all" dir="ltr">TX8kP9mQvL2nR7wZ4cVbN6jH5gF3dS1aWq</code>
+            <button onclick="copyAddress()" class="px-2.5 py-1 rounded bg-[#1d2f29] hover:bg-[#284038] text-xs font-semibold shrink-0 cursor-pointer">کپی</button>
+          </div>
+        </div>
+
+        <div class="border-t border-[#1a2923] pt-4">
+          <label class="text-xs text-[#8ca39a] block mb-2">شبیه‌ساز تایید آنی تراکنش شبکه (برای تست سریع):</label>
+          <div class="grid grid-cols-3 gap-2 mb-3">
+            <button type="button" onclick="quickDeposit(5)" class="py-2 rounded-lg bg-[#15221d] hover:bg-[#1e312a] border border-[#273e36] text-xs font-bold text-white cursor-pointer">+5 USDT</button>
+            <button type="button" onclick="quickDeposit(25)" class="py-2 rounded-lg bg-[#15221d] hover:bg-[#1e312a] border border-[#273e36] text-xs font-bold text-white cursor-pointer">+25 USDT</button>
+            <button type="button" onclick="quickDeposit(100)" class="py-2 rounded-lg bg-[#15221d] hover:bg-[#1e312a] border border-[#273e36] text-xs font-bold text-white cursor-pointer">+100 USDT</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Upgrade Hashrate Modal -->
+  <div id="upgradeModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="glass-card rounded-2xl max-w-lg w-full p-6 border border-[#263d34] shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h3 class="text-lg font-bold">ارتقاء ضریب پردازشگر (Hash Booster)</h3>
+          <p class="text-xs text-[#8ca39a]">با استفاده از موجودی خود، ضریب پاداش استخراج را افزایش دهید</p>
+        </div>
+        <button onclick="closeModal('upgradeModal')" class="text-[#8ca39a] hover:text-white text-xl leading-none cursor-pointer">&times;</button>
+      </div>
+      
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4">
+        <div class="bg-[#0a100e] p-4 rounded-xl border border-[#1d2e28] flex flex-col justify-between">
+          <div>
+            <span class="text-xs font-bold text-[#00e89a] bg-[#00e89a]/10 px-2 py-0.5 rounded">بسته نقره‌ای</span>
+            <h4 class="text-xl font-black mt-2">ضریب 2.5x</h4>
+            <p class="text-xs text-[#8ca39a] mt-1">افزایش ۲۵۰ درصدی پاداش به ازای هر هش معتبر</p>
+          </div>
+          <button onclick="buyUpgrade(2.5, 2, 'نقره‌ای (2.5x)')" class="mt-4 w-full py-2.5 rounded-xl bg-[#182621] hover:bg-[#00e89a] hover:text-[#04130d] text-white font-bold text-xs transition cursor-pointer">
+            فعال‌سازی (2.00 USDT)
+          </button>
+        </div>
+
+        <div class="bg-[#0a100e] p-4 rounded-xl border border-[#00e89a]/40 flex flex-col justify-between">
+          <div>
+            <span class="text-xs font-bold text-[#04130d] bg-[#00e89a] px-2 py-0.5 rounded">بسته الماس</span>
+            <h4 class="text-xl font-black mt-2">ضریب 6.0x</h4>
+            <p class="text-xs text-[#8ca39a] mt-1">حداکثر بازدهی استخراج و اولویت تایید بلاک</p>
+          </div>
+          <button onclick="buyUpgrade(6.0, 5, 'الماس (6x)')" class="mt-4 w-full py-2.5 rounded-xl bg-[#00e89a] hover:bg-[#00d18b] text-[#04130d] font-bold text-xs transition cursor-pointer">
+            فعال‌سازی (5.00 USDT)
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Wallet Info Modal -->
+  <div id="walletModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="glass-card rounded-2xl max-w-md w-full p-6 border border-[#263d34] shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold">تنظیمات کیف پول کاربر</h3>
+        <button onclick="closeModal('walletModal')" class="text-[#8ca39a] hover:text-white text-xl leading-none cursor-pointer">&times;</button>
+      </div>
+      <form onsubmit="saveUserWallet(event)" class="flex flex-col gap-3">
+        <label class="text-xs text-[#8ca39a]">آدرس پیش‌فرض کیف پول تتر شما:</label>
+        <input type="text" id="savedWalletInput" placeholder="آدرس TRC20 یا BEP20 خود را وارد کنید" class="w-full bg-[#0a100e] border border-[#1f332c] rounded-xl p-3 text-sm text-white font-mono focus:outline-none focus:border-[#00e89a]" dir="ltr">
+        <button type="submit" class="w-full py-3 rounded-xl bg-[#00e89a] text-[#04130d] font-bold text-sm cursor-pointer mt-2">ذخیره آدرس کیف پول</button>
+      </form>
+    </div>
+  </div>
+
+<script>
+  // --- View Router (Landing Page <-> Mining Dashboard) ---
+  let currentView = 'landing';
+
+  function switchView(viewName) {
+    currentView = viewName;
+    const landing = document.getElementById('landingView');
+    const dashboard = document.getElementById('dashboardView');
+    const navLinks = document.getElementById('landingNavLinks');
+    const navBtnText = document.getElementById('navBtnText');
+
+    if (viewName === 'dashboard') {
+      landing.classList.add('hidden');
+      dashboard.classList.remove('hidden');
+      navLinks.classList.add('md:hidden');
+      navLinks.classList.remove('md:flex');
+      navBtnText.textContent = 'صفحه اصلی سایت';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      updateUI();
+    } else {
+      dashboard.classList.add('hidden');
+      landing.classList.remove('hidden');
+      navLinks.classList.remove('md:hidden');
+      navLinks.classList.add('md:flex');
+      navBtnText.textContent = 'ورود به پنل استخراج';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }
+
+  function toggleMainView() {
+    switchView(currentView === 'landing' ? 'dashboard' : 'landing');
+  }
+
+  // --- Landing Page Profit Calculator ---
+  function updateCalculator() {
+    const hash = parseInt(document.getElementById('calcSlider').value, 10);
+    document.getElementById('calcHashVal').textContent = hash.toLocaleString('en-US');
+    const daily = (hash / 2500) * 0.85;
+    document.getElementById('calcDaily').textContent = daily.toFixed(2);
+    document.getElementById('calcWeekly').textContent = (daily * 7).toFixed(2);
+    document.getElementById('calcMonthly').textContent = (daily * 30).toFixed(2);
+  }
+
+  // --- State Management with LocalStorage ---
+  const STORAGE_KEY = 'tethermine_pro_state_v1';
+  const USDT_TO_IRT = 68500;
+
+  let state = {
+    balance: 1.250000,
+    totalMined: 1.250000,
+    totalHashes: 0,
+    elapsedSeconds: 0,
+    multiplier: 1.0,
+    planName: 'سطح پایه (1x)',
+    userWallet: '',
+    transactions: [
+      { id: 'TX-101', type: 'bonus', title: 'پاداش خوش‌آمدگویی ثبت‌نام', amount: 1.250000, time: 'امروز' }
+    ]
+  };
+
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      state = { ...state, ...JSON.parse(saved) };
+    }
+  } catch (e) {
+    console.error('Error loading state:', e);
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {
+      console.error('Error saving state:', e);
+    }
+  }
+
+  // --- Real SHA-256 Hashing Engine (Web Crypto API) ---
+  let isMining = false;
+  let intensity = 1;
+  let sessionEarned = 0;
+  let currentHashrate = 0;
+  let hashesInCurrentSecond = 0;
+  let chartHistory = Array(20).fill(0);
+  let statsInterval = null;
+  let miningWorkerLoop = null;
+
+  async function computeSha256(message) {
+    const msgBuffer = new TextEncoder().encode(message);
+    const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+    const hashArray = Array.from(new Uint8Array(hashBuffer));
+    return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  async function mineBatch() {
+    if (!isMining) return;
+
+    const batchSize = intensity * 18;
+    let lastHash = '';
+
+    for (let i = 0; i < batchSize; i++) {
+      const nonce = Math.random().toString(36).substring(2) + Date.now();
+      lastHash = await computeSha256('TetherMineBlock_' + nonce);
+      hashesInCurrentSecond++;
+      state.totalHashes++;
+
+      if (lastHash.startsWith('00') || hashesInCurrentSecond % 45 === 0) {
+        const reward = 0.000004 * state.multiplier;
+        state.balance += reward;
+        state.totalMined += reward;
+        sessionEarned += reward;
+      }
+    }
+
+    if (lastHash) {
+      document.getElementById('lastHashDisplay').textContent = lastHash;
+    }
+
+    if (isMining) {
+      miningWorkerLoop = setTimeout(mineBatch, 15);
+    }
+  }
+
+  function toggleMining() {
+    isMining = !isMining;
+    const card = document.getElementById('miningCard');
+    const toggleBtn = document.getElementById('toggleBtn');
+    const toggleText = document.getElementById('toggleText');
+    const statusText = document.getElementById('statusText');
+    const statusDot = document.getElementById('statusDot');
+
+    if (isMining) {
+      card.classList.add('running');
+      toggleBtn.classList.replace('bg-[#00e89a]', 'bg-red-500');
+      toggleBtn.classList.replace('hover:bg-[#00d18b]', 'hover:bg-red-600');
+      toggleBtn.classList.replace('text-[#04130d]', 'text-white');
+      toggleText.textContent = 'توقف استخراج';
+      statusText.textContent = 'در حال پردازش SHA-256';
+      statusDot.className = 'w-2 h-2 rounded-full bg-[#00e89a] animate-ping';
+      
+      showToast('موتور استخراج فعال شد. پردازش هش آغاز گردید.', 'success');
+      mineBatch();
+      statsInterval = setInterval(updateSecondStats, 1000);
+    } else {
+      card.classList.remove('running');
+      toggleBtn.classList.replace('bg-red-500', 'bg-[#00e89a]');
+      toggleBtn.classList.replace('hover:bg-red-600', 'hover:bg-[#00d18b]');
+      toggleBtn.classList.replace('text-white', 'text-[#04130d]');
+      toggleText.textContent = 'شروع استخراج واقعی';
+      statusText.textContent = 'متوقف شده';
+      statusDot.className = 'w-2 h-2 rounded-full bg-amber-400';
+
+      clearTimeout(miningWorkerLoop);
+      clearInterval(statsInterval);
+      currentHashrate = 0;
+      
+      if (sessionEarned >= 0.00001) {
+        addTransaction('mine', 'پاداش استخراج مرورگر', sessionEarned);
+        sessionEarned = 0;
+      }
+      saveState();
+      updateUI();
+    }
+  }
+
+  function updateSecondStats() {
+    state.elapsedSeconds++;
+    currentHashrate = hashesInCurrentSecond;
+    hashesInCurrentSecond = 0;
+
+    chartHistory.push(currentHashrate);
+    if (chartHistory.length > 20) chartHistory.shift();
+
+    saveState();
+    updateUI();
+  }
+
+  function setIntensity(level) {
+    intensity = level;
+    document.querySelectorAll('.intensity-btn').forEach(btn => {
+      btn.classList.remove('bg-[#1b2b25]', 'text-[#00e89a]');
+      btn.classList.add('text-[#8ca39a]');
+    });
+    const activeBtn = document.getElementById('int-' + level);
+    activeBtn.classList.add('bg-[#1b2b25]', 'text-[#00e89a]');
+    activeBtn.classList.remove('text-[#8ca39a]');
+    showToast(`شدت پردازش روی سطح ${level === 1 ? 'ملایم' : level === 2 ? 'متعادل' : 'حداکثر'} تنظیم شد.`, 'info');
+  }
+
+  // --- UI Rendering ---
+  function updateUI() {
+    document.getElementById('balance').textContent = state.balance.toFixed(6);
+    document.getElementById('totalMined').textContent = state.totalMined.toFixed(6);
+    document.getElementById('irtBalance').textContent = Math.floor(state.balance * USDT_TO_IRT).toLocaleString('fa-IR');
+    document.getElementById('sessionEarned').textContent = sessionEarned.toFixed(6);
+    
+    document.getElementById('hashrate').textContent = currentHashrate.toLocaleString('en-US');
+    document.getElementById('orbHash').textContent = currentHashrate + ' H/s';
+    document.getElementById('totalHashes').textContent = state.totalHashes.toLocaleString('en-US');
+    
+    const barPercent = Math.min(100, (currentHashrate / 1200) * 100);
+    document.getElementById('hashBar').style.width = barPercent + '%';
+
+    const hourly = (currentHashrate / 45) * 0.000004 * state.multiplier * 3600;
+    document.getElementById('hourlyEst').textContent = hourly.toFixed(4);
+
+    const hrs = String(Math.floor(state.elapsedSeconds / 3600)).padStart(2, '0');
+    const mins = String(Math.floor((state.elapsedSeconds % 3600) / 60)).padStart(2, '0');
+    const secs = String(state.elapsedSeconds % 60).padStart(2, '0');
+    document.getElementById('elapsed').textContent = `${hrs}:${mins}:${secs}`;
+
+    document.getElementById('multiplierDisplay').textContent = state.multiplier.toFixed(1);
+    document.getElementById('planBadge').textContent = state.planName;
+
+    if (state.userWallet) {
+      const shortAddr = state.userWallet.slice(0, 6) + '...' + state.userWallet.slice(-4);
+      document.getElementById('headerWalletAddr').textContent = shortAddr;
+      document.getElementById('withdrawAddress').value = state.userWallet;
+      document.getElementById('savedWalletInput').value = state.userWallet;
+    }
+
+    renderChart();
+    renderTransactions();
+  }
+
+  function renderChart() {
+    const container = document.getElementById('liveChart');
+    const maxVal = Math.max(...chartHistory, 100);
+    container.innerHTML = chartHistory.map((val, idx) => {
+      const heightPct = Math.max(8, Math.round((val / maxVal) * 100));
+      const isLast = idx === chartHistory.length - 1;
+      return `<div title="${val} H/s" class="flex-1 rounded-t-md transition-all duration-300 ${isLast ? 'bg-[#00e89a]' : 'bg-[#00e89a]/35 hover:bg-[#00e89a]/60'}" style="height: ${heightPct}%"></div>`;
+    }).join('');
+  }
+
+  function renderTransactions() {
+    const list = document.getElementById('txList');
+    if (state.transactions.length === 0) {
+      list.innerHTML = `<div class="text-center text-xs text-[#8ca39a] py-8">هنوز تراکنشی ثبت نشده است.</div>`;
+      return;
+    }
+
+    list.innerHTML = state.transactions.map(tx => {
+      const isPositive = tx.type !== 'withdraw';
+      return `
+        <div class="flex items-center justify-between p-3 rounded-xl bg-[#0a100e] border border-[#17241f] text-xs">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-lg flex items-center justify-center font-bold ${isPositive ? 'bg-[#00e89a]/15 text-[#00e89a]' : 'bg-amber-500/15 text-amber-400'}">
+              ${isPositive ? '↙' : '↗'}
+            </div>
+            <div>
+              <div class="font-bold text-white">${tx.title}</div>
+              <div class="text-[11px] text-[#8ca39a]">${tx.time} · ${tx.id}</div>
+            </div>
+          </div>
+          <div class="font-mono font-bold ${isPositive ? 'text-[#00e89a]' : 'text-amber-400'}" dir="ltr">
+            ${isPositive ? '+' : '-'}${Number(tx.amount).toFixed(4)} USDT
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function addTransaction(type, title, amount) {
+    const now = new Date();
+    const timeStr = now.toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' });
+    state.transactions.unshift({
+      id: 'TX-' + Math.floor(1000 + Math.random() * 9000),
+      type,
+      title,
+      amount,
+      time: timeStr
+    });
+    if (state.transactions.length > 30) state.transactions.pop();
+    saveState();
+    renderTransactions();
+  }
+
+  // --- Wallet & Actions ---
+  function setMaxWithdraw() {
+    document.getElementById('withdrawAmount').value = state.balance.toFixed(6);
+  }
+
+  function handleWithdraw(e) {
+    e.preventDefault();
+    const amount = parseFloat(document.getElementById('withdrawAmount').value);
+    const address = document.getElementById('withdrawAddress').value.trim();
+    const network = document.getElementById('withdrawNetwork').value;
+
+    if (amount > state.balance) {
+      showToast('موجودی حساب شما برای این برداشت کافی نیست!', 'error');
+      return;
+    }
+    if (address.length < 10) {
+      showToast('لطفاً یک آدرس کیف پول معتبر وارد کنید.', 'error');
+      return;
+    }
+
+    state.balance -= amount;
+    addTransaction('withdraw', `برداشت به شبکه ${network}`, amount);
+    saveState();
+    updateUI();
+    closeModal('withdrawModal');
+    showToast(`درخواست برداشت ${amount} USDT با موفقیت در صف پردازش شبکه قرار گرفت.`, 'success');
+  }
+
+  function quickDeposit(amount) {
+    state.balance += amount;
+    addTransaction('deposit', 'واریز آنی به کیف پول', amount);
+    saveState();
+    updateUI();
+    closeModal('depositModal');
+    showToast(`مبلغ ${amount} USDT با موفقیت به موجودی شما اضافه شد.`, 'success');
+  }
+
+  function buyUpgrade(newMultiplier, cost, name) {
+    if (state.multiplier >= newMultiplier) {
+      showToast('شما هم‌اکنون این سطح یا سطح بالاتری را فعال دارید.', 'info');
+      return;
+    }
+    if (state.balance < cost) {
+      showToast(`موجودی کافی نیست! به ${cost} USDT نیاز دارید.`, 'error');
+      return;
+    }
+
+    state.balance -= cost;
+    state.multiplier = newMultiplier;
+    state.planName = name;
+    addTransaction('withdraw', `خرید بوستر ${name}`, cost);
+    saveState();
+    updateUI();
+    closeModal('upgradeModal');
+    showToast(`تبریک! ضریب استخراج شما به ${newMultiplier}x ارتقاء یافت.`, 'success');
+  }
+
+  function saveUserWallet(e) {
+    e.preventDefault();
+    const addr = document.getElementById('savedWalletInput').value.trim();
+    state.userWallet = addr;
+    saveState();
+    updateUI();
+    closeModal('walletModal');
+    showToast('آدرس کیف پول پیش‌فرض با موفقیت ذخیره شد.', 'success');
+  }
+
+  function copyAddress() {
+    const text = document.getElementById('depositAddrText').textContent;
+    const tempInput = document.createElement('input');
+    tempInput.value = text;
+    document.body.appendChild(tempInput);
+    tempInput.select();
+    document.execCommand('copy');
+    document.body.removeChild(tempInput);
+    showToast('آدرس واریز در کلیپ‌بورد کپی شد!', 'success');
+  }
+
+  function clearHistory() {
+    state.transactions = [];
+    saveState();
+    renderTransactions();
+    showToast('تاریخچه تراکنش‌ها پاک شد.', 'info');
+  }
+
+  function resetAllData() {
+    if (isMining) toggleMining();
+    localStorage.removeItem(STORAGE_KEY);
+    location.reload();
+  }
+
+  // --- Modal Helpers ---
+  function openModal(id) {
+    const modal = document.getElementById(id);
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+  }
+
+  function closeModal(id) {
+    const modal = document.getElementById(id);
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+  }
+
+  // --- Custom Toast Notification ---
+  function showToast(message, type = 'info') {
+    const container = document.getElementById('toast-container');
+    const toast = document.createElement('div');
+    
+    const colors = {
+      success: 'border-[#00e89a] bg-[#0c1c16] text-[#edf8f3]',
+      error: 'border-red-500 bg-[#1f0d0d] text-red-100',
+      info: 'border-[#2b453c] bg-[#101916] text-[#edf8f3]'
+    };
+
+    toast.className = `pointer-events-auto p-3.5 rounded-xl border ${colors[type]} shadow-xl text-xs font-semibold flex items-center justify-between gap-3 transition-all duration-300 transform translate-y-2 opacity-0`;
+    toast.innerHTML = `<span>${message}</span>`;
+    
+    container.appendChild(toast);
+    requestAnimationFrame(() => {
+      toast.classList.remove('translate-y-2', 'opacity-0');
+    });
+
+    setTimeout(() => {
+      toast.classList.add('opacity-0', 'translate-y-2');
+      setTimeout(() => toast.remove(), 300);
+    }, 3500);
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    updateCalculator();
+    updateUI();
+  });
+</script>
+</body>
+</html>
